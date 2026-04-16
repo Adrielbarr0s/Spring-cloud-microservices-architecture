@@ -1,0 +1,23 @@
+{
+	"folders": [
+		{
+			"name": "eureka-service",
+			"path": "eureka-service"
+		},
+		{
+			"name": "gateway-service",
+			"path": "gateway-service"
+		},
+		{
+			"name": "controle-de-pessoas",
+			"path": "controle-de-pessoas"
+		},
+		{
+			"path": "controle-animais-ms"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic",
+		"java.configuration.updateBuildConfiguration": "automatic"
+	}
+}
