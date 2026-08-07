@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+import java.util.List;
 
 @Entity
 public class Pessoa {
@@ -15,6 +17,10 @@ public class Pessoa {
     private String nome;
     private String email;
     private String telefone;
+    private String cpf;
+
+    @Transient // Para o banco de dados não tentar salvar essa lista localmente
+    private List<Object> animais;
 
     // Getters e Setters
     public Integer getId() {
@@ -47,5 +53,21 @@ public class Pessoa {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+
+    public List<Object> getAnimais() {
+        return animais;
+    }
+
+    public void setAnimais(List<Object> animais) {
+        this.animais = animais;
     }
 }
