@@ -1,26 +1,78 @@
 package com.meuexemplo.controle_de_pessoas.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meuexemplo.controle_de_pessoas.model.Pessoa;
+import com.meuexemplo.controle_de_pessoas.service.PessoaService;
 
+@WebMvcTest(PessoaController.class)
 class PessoaControllerTest {
 
-    private final PessoaController controller = new PessoaController();
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private PessoaService service;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private Pessoa pessoa;
+
+    @BeforeEach
+    void setUp() {
+        pessoa = new Pessoa();
+        pessoa.setId(1);
+        pessoa.setNome("João da Silva");
+    }
 
     @Test
-    void obterTodosDeveRetornarListaComDuasPessoas() {
-        List<Pessoa> resultado = controller.obterTodos();
+    void testObterTodos() throws Exception {
+        List<Pessoa> lista = new ArrayList<>();
+        lista.add(pessoa);
 
-        assertNotNull(resultado);
-        assertEquals(2, resultado.size());
-        assertEquals("João", resultado.get(0).getNome());
-        assertEquals("joao@gmail.com", resultado.get(0).getEmail());
-        assertEquals("2199999999", resultado.get(0).getTelefone());
+        when(service.obterTodos()).thenReturn(lista);
+
+        mockMvc.perform(get("/api/pessoas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nome").value("João da Silva"));
+    }
+
+    @Test
+    void testCriarPessoa() throws Exception {
+        when(service.criarPessoa(any(Pessoa.class))).thenReturn(pessoa);
+
+        mockMvc.perform(post("/api/pessoas")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(pessoa)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nome").value("João da Silva"));
+    }
+
+    @Test
+    void testObterPorId() throws Exception {
+        when(service.obterPorId(1)).thenReturn(Optional.of(pessoa));
+
+        mockMvc.perform(get("/api/pessoas/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("João da Silva"));
     }
 }
