@@ -6,8 +6,9 @@ import br.com.teste.produtosms.model.Categoria;
 import br.com.teste.produtosms.model.Produto;
 import br.com.teste.produtosms.repository.CategoriaRepository;
 import br.com.teste.produtosms.repository.ProdutoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,11 +16,13 @@ import java.util.Optional;
 @Service
 public class ProdutoService {
 
-    @Autowired
-    private ProdutoRepository produtoRepository;
+    private final ProdutoRepository produtoRepository;
+    private final CategoriaRepository categoriaRepository;
 
-    @Autowired
-    private CategoriaRepository categoriaRepository;
+    public ProdutoService(ProdutoRepository produtoRepository, CategoriaRepository categoriaRepository) {
+        this.produtoRepository = produtoRepository;
+        this.categoriaRepository = categoriaRepository;
+    }
 
     public List<ProdutoResponseDTO> obterTodos() {
         return produtoRepository.findAll()
@@ -66,7 +69,10 @@ public class ProdutoService {
 
         if (dto.categoriaId() != null) {
             Categoria categoria = categoriaRepository.findById(dto.categoriaId())
-                    .orElse(null);
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Categoria com ID " + dto.categoriaId() + " não foi encontrada"
+                    ));
             produto.setCategoria(categoria);
         } else {
             produto.setCategoria(null);

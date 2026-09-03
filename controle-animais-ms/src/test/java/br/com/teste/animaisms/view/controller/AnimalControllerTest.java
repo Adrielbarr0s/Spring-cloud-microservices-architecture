@@ -15,9 +15,11 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -37,6 +39,9 @@ class AnimalControllerTest {
     @MockBean
     private AnimalService service;
 
+    @SpyBean
+    private ModelMapper mapper;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -48,6 +53,7 @@ class AnimalControllerTest {
         animalDto.setId(1);
         animalDto.setNome("Rex");
         animalDto.setRaca("Poodle");
+        animalDto.setIdade(3);
         animalDto.setDono(1);
     }
 
@@ -68,6 +74,8 @@ class AnimalControllerTest {
         AnimalModeloInclusao inclusao = new AnimalModeloInclusao();
         inclusao.setNome("Rex");
         inclusao.setRaca("Poodle");
+        inclusao.setIdade(3);
+        inclusao.setDono(1);
 
         when(service.criarAnimal(any(AnimalDto.class))).thenReturn(animalDto);
 
@@ -90,8 +98,11 @@ class AnimalControllerTest {
     @Test
     void testAtualizarAnimal() throws Exception {
         AnimalModeloAlteracao alteracao = new AnimalModeloAlteracao();
+        alteracao.setId(1);
+        alteracao.setDono(1);
         alteracao.setNome("Rex Alterado");
         alteracao.setRaca("Poodle");
+        alteracao.setIdade(4);
 
         AnimalDto dtoAlterado = new AnimalDto();
         dtoAlterado.setId(1);

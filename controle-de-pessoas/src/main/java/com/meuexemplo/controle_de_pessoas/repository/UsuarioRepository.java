@@ -8,4 +8,5 @@ import com.meuexemplo.controle_de_pessoas.model.Usuario;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     Optional<Usuario> findByEmail(String email);
+    boolean existsByEmail(String email);
 }

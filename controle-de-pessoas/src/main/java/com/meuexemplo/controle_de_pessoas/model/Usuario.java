@@ -13,10 +13,16 @@ import org.springframework.security.core.userdetails.UserDetails;
 public class Usuario implements UserDetails {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @jakarta.persistence.Column(unique = true, nullable = false)
     private String email;
+
+    @jakarta.persistence.Column(nullable = false)
     private String password;
+
+    @jakarta.persistence.Column(nullable = false)
     private String nome;
 
     public Integer getId() { return id; }

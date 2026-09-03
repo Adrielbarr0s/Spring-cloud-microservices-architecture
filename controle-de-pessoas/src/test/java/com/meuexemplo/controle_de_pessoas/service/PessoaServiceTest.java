@@ -67,7 +67,7 @@ class PessoaServiceTest {
     @Test
     void testObterPorId() {
         when(repository.findById(1)).thenReturn(Optional.of(pessoa));
-        when(animaisFeignClient.obterAnimais()).thenReturn(new ArrayList<>());
+        when(animaisFeignClient.obterAnimaisPorDono(1)).thenReturn(new ArrayList<>());
 
         Optional<Pessoa> resultado = service.obterPorId(1);
 

@@ -14,6 +14,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
@@ -21,9 +22,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meuexemplo.controle_de_pessoas.model.Pessoa;
+import com.meuexemplo.controle_de_pessoas.repository.UsuarioRepository;
+import com.meuexemplo.controle_de_pessoas.security.JwtAuthenticationFilter;
+import com.meuexemplo.controle_de_pessoas.security.JwtService;
 import com.meuexemplo.controle_de_pessoas.service.PessoaService;
 
 @WebMvcTest(PessoaController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class PessoaControllerTest {
 
     @Autowired
@@ -31,6 +36,15 @@ class PessoaControllerTest {
 
     @MockBean
     private PessoaService service;
+
+    @MockBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @MockBean
+    private JwtService jwtService;
+
+    @MockBean
+    private UsuarioRepository usuarioRepository;
 
     @Autowired
     private ObjectMapper objectMapper;

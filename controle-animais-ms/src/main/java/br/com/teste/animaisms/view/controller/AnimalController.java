@@ -4,11 +4,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-// O ÚLTIMO JAKARTA DA NOSSA LISTA! ✨
 import jakarta.validation.Valid;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,18 +29,23 @@ import br.com.teste.animaisms.view.model.AnimalModeloResponse;
 @RestController
 @RequestMapping("/api/animais")
 public class AnimalController {
-    @Autowired
-    private AnimalService service;
+
+    private final AnimalService service;
+    private final ModelMapper mapper;
+
+    public AnimalController(AnimalService service, ModelMapper mapper) {
+        this.service = service;
+        this.mapper = mapper;
+    }
 
     @GetMapping(value = "/status")
-    public String statusServico(@Value("${local.server.port}") String porta) {
+    public String statusServico(@Value("${local.server.port:8081}") String porta) {
         return String.format("Serviço ativo e executando na porta %s", porta);
     }
 
     @PostMapping
-    public ResponseEntity<AnimalModeloResponse> criarAnimal(@RequestBody @Valid AnimalModeloInclusao Animal) {
-        ModelMapper mapper = new ModelMapper();
-        AnimalDto dto = mapper.map(Animal, AnimalDto.class);
+    public ResponseEntity<AnimalModeloResponse> criarAnimal(@RequestBody @Valid AnimalModeloInclusao animal) {
+        AnimalDto dto = mapper.map(animal, AnimalDto.class);
         dto = service.criarAnimal(dto);
         return new ResponseEntity<>(mapper.map(dto, AnimalModeloResponse.class), HttpStatus.CREATED);
     }
@@ -55,7 +58,6 @@ public class AnimalController {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
 
-        ModelMapper mapper = new ModelMapper();
         List<AnimalModeloResponse> resp = dtos.stream()
                 .map(dto -> mapper.map(dto, AnimalModeloResponse.class))
                 .collect(Collectors.toList());
@@ -64,15 +66,13 @@ public class AnimalController {
     }
 
     @GetMapping(value = "/{dono}/lista")
-    public ResponseEntity<List<AnimalModeloResponse>> obterPorDono(@PathVariable Integer dono) { // Corrigido para
-                                                                                                 // Integer
+    public ResponseEntity<List<AnimalModeloResponse>> obterPorDono(@PathVariable Integer dono) {
         List<AnimalDto> dtos = service.obterPorDono(dono);
 
         if (dtos.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
 
-        ModelMapper mapper = new ModelMapper();
         List<AnimalModeloResponse> resp = dtos.stream()
                 .map(dto -> mapper.map(dto, AnimalModeloResponse.class))
                 .collect(Collectors.toList());
@@ -81,40 +81,40 @@ public class AnimalController {
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<AnimalModeloResponse> obterPorId(@PathVariable Integer id) { // Corrigido para Integer
-        Optional<AnimalDto> Animal = service.obterPorId(id);
+    public ResponseEntity<AnimalModeloResponse> obterPorId(@PathVariable Integer id) {
+        Optional<AnimalDto> animal = service.obterPorId(id);
 
-        if (Animal.isPresent()) {
+        if (animal.isPresent()) {
             return new ResponseEntity<>(
-                    new ModelMapper().map(Animal.get(), AnimalModeloResponse.class),
+                    mapper.map(animal.get(), AnimalModeloResponse.class),
                     HttpStatus.OK);
         }
 
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<AnimalModeloResponse> atualizarAnimal(@PathVariable Integer id, // Corrigido para Integer
-            @Valid @RequestBody AnimalModeloAlteracao Animal) {
-        ModelMapper mapper = new ModelMapper();
-        AnimalDto dto = mapper.map(Animal, AnimalDto.class);
+    public ResponseEntity<AnimalModeloResponse> atualizarAnimal(
+            @PathVariable Integer id,
+            @Valid @RequestBody AnimalModeloAlteracao animal) {
+        AnimalDto dto = mapper.map(animal, AnimalDto.class);
         dto = service.atualizarAnimal(id, dto);
 
         return new ResponseEntity<>(mapper.map(dto, AnimalModeloResponse.class), HttpStatus.OK);
     }
 
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> removerAnimal(@PathVariable Integer id) { // Corrigido para Integer
+    public ResponseEntity<Void> removerAnimal(@PathVariable Integer id) {
         service.removerAnimal(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PatchMapping(value = "/{id}")
-    public ResponseEntity<Void> definirMorto(@PathVariable Integer id) { // Corrigido para Integer
+    public ResponseEntity<Void> definirMorto(@PathVariable Integer id) {
         if (service.definirComoMorto(id)) {
             return new ResponseEntity<>(HttpStatus.OK);
         }
 
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 }

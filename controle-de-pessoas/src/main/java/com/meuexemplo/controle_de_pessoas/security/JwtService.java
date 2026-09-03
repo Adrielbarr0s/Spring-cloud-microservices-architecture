@@ -1,9 +1,13 @@
 package com.meuexemplo.controle_de_pessoas.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -16,8 +20,10 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    // Chave secreta de exemplo (deve ser armazenada com segurança em produção)
-    private static final String SECRET_KEY = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
+
+    @Value("${jwt.secret:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}")
+    private String secretKey;
 
     public String extrairUsername(String token) {
         return extrairClaim(token, Claims::getSubject);
@@ -25,6 +31,9 @@ public class JwtService {
 
     public <T> T extrairClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extrairTodasClaims(token);
+        if (claims == null) {
+            return null;
+        }
         return claimsResolver.apply(claims);
     }
 
@@ -43,12 +52,18 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        final String username = extrairUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        try {
+            final String username = extrairUsername(token);
+            return (username != null && username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn("Token JWT inválido: {}", e.getMessage());
+            return false;
+        }
     }
 
     private boolean isTokenExpired(String token) {
-        return extrairExpiration(token).before(new Date());
+        Date expiration = extrairExpiration(token);
+        return expiration != null && expiration.before(new Date());
     }
 
     private Date extrairExpiration(String token) {
@@ -56,15 +71,20 @@ public class JwtService {
     }
 
     private Claims extrairTodasClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSignInKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        try {
+            return Jwts.parser()
+                    .verifyWith(getSignInKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn("Falha ao analisar claims do token JWT: {}", e.getMessage());
+            return null;
+        }
     }
 
     private SecretKey getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
+        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

@@ -1,11 +1,10 @@
-package br.com.tech4me.animaisms;
+package br.com.teste.animaisms;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.TestPropertySource;
 
-import br.com.teste.animaisms.AnimaisMsApplication;
 import br.com.teste.animaisms.repository.AnimalRepositorio;
 
 @SpringBootTest(classes = AnimaisMsApplication.class)

@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.Spy;
+import org.modelmapper.ModelMapper;
 
 import br.com.teste.animaisms.compartilhado.AnimalDto;
 import br.com.teste.animaisms.model.Animal;
@@ -20,6 +22,9 @@ class AnimalServiceImplTest {
 
     @Mock
     private AnimalRepositorio repo;
+
+    @Spy
+    private ModelMapper mapper = new ModelMapper();
 
     @InjectMocks
     private AnimalServiceImpl service;

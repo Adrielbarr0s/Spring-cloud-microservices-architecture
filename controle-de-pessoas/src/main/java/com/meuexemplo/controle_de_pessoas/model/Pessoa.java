@@ -11,7 +11,7 @@ import java.util.List;
 public class Pessoa {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     private String nome;
@@ -19,8 +19,8 @@ public class Pessoa {
     private String telefone;
     private String cpf;
 
-    @Transient // Para o banco de dados não tentar salvar essa lista localmente
-    private List<Object> animais;
+    @Transient
+    private List<com.meuexemplo.controle_de_pessoas.dto.AnimalResponseDTO> animais;
 
     // Getters e Setters
     public Integer getId() {
@@ -63,11 +63,11 @@ public class Pessoa {
         this.cpf = cpf;
     }
 
-    public List<Object> getAnimais() {
+    public List<com.meuexemplo.controle_de_pessoas.dto.AnimalResponseDTO> getAnimais() {
         return animais;
     }
 
-    public void setAnimais(List<Object> animais) {
+    public void setAnimais(List<com.meuexemplo.controle_de_pessoas.dto.AnimalResponseDTO> animais) {
         this.animais = animais;
     }
 }

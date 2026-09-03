@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import br.com.teste.animaisms.compartilhado.AnimalDto;
@@ -13,10 +12,15 @@ import br.com.teste.animaisms.model.Animal;
 import br.com.teste.animaisms.repository.AnimalRepositorio;
 
 @Service
-@SuppressWarnings("null") // <-- Nosso escudo protetor contra a chatice do Java 21! 🛡️
 public class AnimalServiceImpl implements AnimalService {
-    @Autowired
-    private AnimalRepositorio repo;
+
+    private final AnimalRepositorio repo;
+    private final ModelMapper mapper;
+
+    public AnimalServiceImpl(AnimalRepositorio repo, ModelMapper mapper) {
+        this.repo = repo;
+        this.mapper = mapper;
+    }
 
     @Override
     public AnimalDto criarAnimal(AnimalDto animal) {
@@ -28,42 +32,41 @@ public class AnimalServiceImpl implements AnimalService {
         List<Animal> animais = repo.findAll();
 
         return animais.stream()
-                .map(animal -> new ModelMapper().map(animal, AnimalDto.class))
+                .map(animal -> mapper.map(animal, AnimalDto.class))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public Optional<AnimalDto> obterPorId(Integer id) { // <-- Corrigido para Integer
+    public Optional<AnimalDto> obterPorId(Integer id) {
         Optional<Animal> animal = repo.findById(id);
 
         if (animal.isPresent()) {
-            return Optional.of(new ModelMapper().map(animal.get(), AnimalDto.class));
+            return Optional.of(mapper.map(animal.get(), AnimalDto.class));
         }
 
         return Optional.empty();
     }
 
     @Override
-    public List<AnimalDto> obterPorDono(Integer dono) { // <-- Corrigido para Integer
+    public List<AnimalDto> obterPorDono(Integer dono) {
         List<Animal> animais = repo.findByDono(dono);
 
         return animais.stream()
-                .map(animal -> new ModelMapper().map(animal, AnimalDto.class))
+                .map(animal -> mapper.map(animal, AnimalDto.class))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public void removerAnimal(Integer id) { // <-- Corrigido para Integer
+    public void removerAnimal(Integer id) {
         repo.deleteById(id);
     }
 
     @Override
-    public boolean definirComoMorto(Integer id) { // <-- Corrigido para Integer
+    public boolean definirComoMorto(Integer id) {
         Optional<Animal> animal = repo.findById(id);
         if (animal.isPresent()) {
             animal.get().setVivo(false);
             repo.save(animal.get());
-
             return true;
         }
 
@@ -71,13 +74,15 @@ public class AnimalServiceImpl implements AnimalService {
     }
 
     @Override
-    public AnimalDto atualizarAnimal(Integer id, AnimalDto animal) { // <-- Corrigido para Integer
+    public AnimalDto atualizarAnimal(Integer id, AnimalDto animal) {
         animal.setId(id);
+        if (animal.getDono() == null) {
+            repo.findById(id).ifPresent(existente -> animal.setDono(existente.getDono()));
+        }
         return salvarAnimal(animal);
     }
 
     private AnimalDto salvarAnimal(AnimalDto animal) {
-        ModelMapper mapper = new ModelMapper();
         Animal animalEntidade = mapper.map(animal, Animal.class);
         animalEntidade = repo.save(animalEntidade);
 
