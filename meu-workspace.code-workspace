@@ -16,6 +16,9 @@
 			"path": "controle-animais-ms"
 		},
 		{
+			"path": "controle-produtos-ms"
+		},
+		{
 			"path": "config-service"
 		},
 		{
