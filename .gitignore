@@ -33,3 +33,7 @@ target/
 *.log
 .env
 .env.*
+
+# Ignora o arquivo com as senhas, mas permite subir o exemplo
+**/mail.properties
+!**/mail.properties.example

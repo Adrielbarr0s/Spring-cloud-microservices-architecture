@@ -1,9 +1,8 @@
 package com.meuexemplo.controle_de_pessoas.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.security.core.GrantedAuthority;
@@ -16,13 +15,15 @@ public class Usuario implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @jakarta.persistence.Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false)
     private String email;
 
-    @jakarta.persistence.Column(nullable = false)
+    // WRITE_ONLY permite receber a senha na requisição, mas nunca devolve ela no JSON
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = false)
     private String password;
 
-    @jakarta.persistence.Column(nullable = false)
+    @Column(nullable = false)
     private String nome;
 
     public Integer getId() { return id; }
@@ -33,6 +34,7 @@ public class Usuario implements UserDetails {
     public void setNome(String nome) { this.nome = nome; }
     public void setPassword(String password) { this.password = password; }
 
+    @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();
@@ -43,20 +45,25 @@ public class Usuario implements UserDetails {
         return password;
     }
 
+    @JsonIgnore
     @Override
     public String getUsername() {
         return email;
     }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonExpired() { return true; }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonLocked() { return true; }
 
+    @JsonIgnore
     @Override
     public boolean isCredentialsNonExpired() { return true; }
 
+    @JsonIgnore
     @Override
     public boolean isEnabled() { return true; }
 }

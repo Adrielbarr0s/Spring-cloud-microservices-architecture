@@ -3,6 +3,9 @@ package com.meuexemplo.controle_de_pessoas.controller;
 import java.util.List;
 import java.util.Optional;
 
+import com.meuexemplo.controle_de_pessoas.model.MensagemEmail;
+import com.meuexemplo.controle_de_pessoas.service.EmailService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +22,8 @@ import com.meuexemplo.controle_de_pessoas.service.PessoaService;
 @RequestMapping("/api/pessoas")
 public class PessoaController {
 
+    @Autowired
+    private EmailService emailService;
     private final PessoaService service;
 
     public PessoaController(PessoaService service) {
@@ -41,5 +46,16 @@ public class PessoaController {
         Optional<Pessoa> pessoa = service.obterPorId(id);
         return pessoa.map(ResponseEntity::ok)
                      .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+    @PostMapping("/email")
+    public ResponseEntity<String> enviarEmail(@RequestBody MensagemEmail email) {
+        try {
+            emailService.enviar(email);
+            return ResponseEntity.ok("Deu certo");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erro ao enviar e-mail: " + e.getMessage());
+        }
     }
 }
